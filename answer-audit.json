@@ -4,7 +4,7 @@
     "checkedAt": "2026-11-12",
     "sourceCommit": "9a06a493af043de356066e17fb75fbd4ccc9fbc0",
     "mcq": 60,
-    "ox": 319,
+    "ox": 324,
     "uniqueStatements": 429,
     "mcqAnswerConsistency": 60,
     "answerChanges": 0,
@@ -6941,7 +6941,7 @@
       "status": "case-reviewed",
       "checkedAt": "2026-11-12",
       "statementSha256": "7ad2c6f5a845f9e6e6dd15e92c3d9958a1c3ae198d8a634cfe76793acf777a1c",
-      "explanationSha256": "4e4029a206328325b7e25d5b6bc0f547d1bd28c0fd5ba89bb9fd91153c2bb4c2",
+      "explanationSha256": "5e7037477fba0c49a93b1ac6c0a78e5342d36aa6500b4b5e83702f2af5b1d439",
       "cases": [
         "2012다92258"
       ],
@@ -6958,7 +6958,7 @@
       "status": "case-reviewed",
       "checkedAt": "2026-11-12",
       "statementSha256": "cbf883f9fe9d0b81bb0069d6f6124e0236a0b7898e5a490d790cea14a3ebc81e",
-      "explanationSha256": "b3ac4b19a989c1495a97a0af0a621b0d5ffa627c20c35240ceb50ab1c4c3a735",
+      "explanationSha256": "5397473f98452773dce8a9609ed92a1a5182a25d0d80896b1c8fb7031f4d85f9",
       "cases": [
         "2011다17106"
       ],
@@ -6975,7 +6975,7 @@
       "status": "case-reviewed",
       "checkedAt": "2026-11-12",
       "statementSha256": "c1aa5223dcc4cb8b944ce967de146b3c364d4e9071aa1d6b9b772ade79fae244",
-      "explanationSha256": "248f6f8630ca652feb336891f1c3945fc9b9a128e60551c9ca30f1d378d8400b",
+      "explanationSha256": "da2c8db47a2c982b85431dcaf719d10cef84433ad7e476bbe14727622ff47ff4",
       "cases": [
         "99다66564"
       ],
@@ -6992,7 +6992,7 @@
       "status": "case-reviewed",
       "checkedAt": "2026-11-12",
       "statementSha256": "a46978439eaca24827bfeaa4e5dd88b045a0845cbff981f7f3432edd88024f0d",
-      "explanationSha256": "dad3da99d6e5282151e4ac8a1174b58f773102b25de5c0da9664d4c5c8dd26ac",
+      "explanationSha256": "d07ced9ebb66aa376ba5cdf3ae4acb76ac0dab0ff091014e614fcd2de7db690e",
       "cases": [
         "2011다89040"
       ],
@@ -7009,7 +7009,7 @@
       "status": "case-reviewed",
       "checkedAt": "2026-11-12",
       "statementSha256": "0ac5488b7f071ae46a9d9ae78e2b3f02a0456643360ab6d58761e3bf6da57825",
-      "explanationSha256": "ced34a76cef07ab5dc9799930783e40e87e3f8234fca577d5e6e73c51deb9b96",
+      "explanationSha256": "c75c107476ee29fe1cea51a09cb974e2d109ad114ce9cf01c94d1b55e91c8a1f",
       "cases": [
         "2003다8862"
       ],

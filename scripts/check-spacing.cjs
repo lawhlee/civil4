@@ -17,7 +17,7 @@ for(const q of qs){
  for(const i of C.oxItems(q))add('items.'+q.text.items.indexOf(i)+'.explanation',i.explanation);
 }
 const unique=[...new Map(fields.map(f=>[f.id+'|'+f.key+'|'+f.raw,f])).values()],keys=new Map(unique.map(f=>[T.spacingKey(f.raw),f]));
-assert.equal(unique.length,1334);
+assert.equal(unique.length,1339);
 assert.equal(Object.keys(spacing.lineBreaks).length,111);
 assert.equal(Object.keys(spacing.repairs).length,42);
 for(const [key,flags]of Object.entries(spacing.lineBreaks)){
@@ -55,4 +55,4 @@ for(const q of qs){
 assert.equal(T.reflow('새로운\n문단\n\n목록  A'), '새로운\n문단\n\n목록  A');
 const html=fs.readFileSync(root+'/index.html','utf8');
 assert.ok(html.indexOf('src="text-spacing.js?')<html.indexOf('src="text.js?'));
-console.log('PASS · 1,334 fields / 111 reviewed line maps / 42 exact repairs / 123 corrected fields / citations and tables preserved');
+console.log('PASS · 1,339 fields / 111 reviewed line maps / 42 exact repairs / 123 corrected fields / citations and tables preserved');

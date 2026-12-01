@@ -13,13 +13,13 @@ assert.deepEqual(data.selection.excludedNumbers,[15,16,17,18,19,20,21,25,30,49,5
 const topicCounts={};for(const q of extra)topicCounts[q.section]=(topicCounts[q.section]||0)+q.oxItemIds.length;
 assert.deepEqual(topicCounts,{'사무관리':1,'부당이득':60,'불법행위':96});
 const config={...C.defaults,topics:[...C.topics],count:'all',shuffle:false};
-for(const [bank,conceptMode,n] of [['base','mcq',60],['base','ox',187],['extra','mcq',157],['extra','ox',157],['all','mcq',217],['all','ox',344]])assert.equal(C.pool(qs,{...config,bank,conceptMode}).length,n);
-assert.equal(C.pool(qs,{...config,type:'concept',conceptMode:'ox'}).length,319);
-assert.equal(C.pool(qs,{...config,type:'case',conceptMode:'ox'}).length,25);
+for(const [bank,conceptMode,n] of [['base','mcq',60],['base','ox',191],['extra','mcq',157],['extra','ox',157],['all','mcq',217],['all','ox',348]])assert.equal(C.pool(qs,{...config,bank,conceptMode}).length,n);
+assert.equal(C.pool(qs,{...config,type:'concept',conceptMode:'ox'}).length,324);
+assert.equal(C.pool(qs,{...config,type:'case',conceptMode:'ox'}).length,24);
 assert.equal(C.pool(qs,{...config,bank:'extra',type:'case'}).length,157);
 assert.equal(C.pool(qs,{...config,bank:'extra',source:'bar'}).length,78);
 assert.equal(C.pool(qs,{...config,bank:'extra',source:'mock'}).length,79);
-const tasks=qs.flatMap(C.tasks);assert.equal(tasks.length,379);assert.equal(new Set(tasks.map(t=>t.key)).size,379);
+const tasks=qs.flatMap(C.tasks);assert.equal(tasks.length,384);assert.equal(new Set(tasks.map(t=>t.key)).size,384);
 let records={},images=new Set();
 for(const q of extra){
  assert.equal(q.oxOnly,true);assert.ok(T.valid(q.text,q.sourceParentId));
@@ -44,4 +44,4 @@ assert.equal(C.pool(qs,{...config,bank:'extra',status:'unseen'},records).length,
 assert.equal(audit.summary.uniqueCaseNumbers,123);assert.equal(audit.summary.officialIndexMatched,120);assert.equal(audit.summary.officialHeaderMatched,2);assert.equal(audit.summary.verifiedCases,122);assert.equal(audit.summary.unmatched,1);
 assert.equal(audit.cases['2016다12656'].status,'unverified');assert.ok(Object.values(audit.questions).flat().some(r=>r.caseNumber==='2016다12656'&&r.status==='unverified'));
 for(const c of Object.values(audit.cases).filter(c=>c.status==='verified')){assert.ok(c.verifiedAt);assert.ok(['law.go.kr','www.law.go.kr','www.nhis.or.kr'].includes(new URL(c.url).hostname));}
-console.log('PASS · approved 157 O/X / 111 complete originals / 357 crops / 319 total O/X / filters, grading and wrong review');
+console.log('PASS · approved 157 O/X / 111 complete originals / 357 crops / 324 total O/X / filters, grading and wrong review');
