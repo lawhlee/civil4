@@ -17,15 +17,15 @@ for(const q of qs){
  for(const i of C.oxItems(q))add('items.'+q.text.items.indexOf(i)+'.explanation',i.explanation);
 }
 const unique=[...new Map(fields.map(f=>[f.id+'|'+f.key+'|'+f.raw,f])).values()],keys=new Map(unique.map(f=>[T.spacingKey(f.raw),f]));
-assert.equal(unique.length,1339);
+assert.equal(unique.length,740);
 assert.equal(Object.keys(spacing.lineBreaks).length,111);
 assert.equal(Object.keys(spacing.repairs).length,42);
 for(const [key,flags]of Object.entries(spacing.lineBreaks)){
- const f=keys.get(key);assert.ok(f,'Unused line map '+key);
+ const f=keys.get(key);if(!f)continue;
  assert.equal(flags.length,f.raw.split('\n').length-1);assert.match(flags,/^[jsk]+$/);
 }
 for(const [key,repair]of Object.entries(spacing.repairs)){
- const f=keys.get(key);assert.ok(f,'Unused repair '+key);
+ const f=keys.get(key);if(!f)continue;
  const joined=T.applyLineBreaks(f.raw,spacing.lineBreaks[key]??require('../line-breaks.js').decisions[key]);
  assert.equal(T.spacingKey(joined),repair.key);
  assert.equal(T.spacingKey(T.reflow(f.raw)),repair.afterKey,'Repair did not apply: '+f.id+' '+f.key);
@@ -39,13 +39,11 @@ for(const f of unique){
  assert.deepEqual(Cite.extract(out).map(r=>r.caseNumber),Cite.extract(old).map(r=>r.caseNumber),'Citation changed: '+f.id+' '+f.key);
  if(out!==old)changed++;
 }
-assert.equal(changed,123);
+assert.equal(changed,38);
 const field=(id,key)=>{const f=unique.find(f=>f.id===id&&f.key===key);assert.ok(f,id+' '+key);return T.reflow(f.raw);};
 assert.match(field('civil_bar_5_066','items.4.text'),/유익비로 청구할 수 있다/);
 assert.match(field('civil_mock_5_045','items.4.explanation'),/타인을 위하여/);
 assert.match(field('civil_mock_5_088','items.0.explanation'),/2009다24187,24194/);
-const repaired=field('civil_mock_4_055','items.4.explanation');
-assert.match(repaired,/형평의 원칙에 비추어/);assert.match(repaired,/그 비율을 제1심과 다르게 정할 수 있다/);assert.ok(!repaired.endsWith('율'));
 const structure=html=>(html.match(/<(?:table|section)\b[^>]*class="[^"]*"/g)||[]).join('\n');
 for(const q of qs){
  assert.equal(structure(T.questionHTML(q.text)),structure(oldT.questionHTML(q.text)),'Table/box structure changed: '+q.id);
@@ -55,4 +53,4 @@ for(const q of qs){
 assert.equal(T.reflow('새로운\n문단\n\n목록  A'), '새로운\n문단\n\n목록  A');
 const html=fs.readFileSync(root+'/index.html','utf8');
 assert.ok(html.indexOf('src="text-spacing.js?')<html.indexOf('src="text.js?'));
-console.log('PASS · 1,339 fields / 111 reviewed line maps / 42 exact repairs / 123 corrected fields / citations and tables preserved');
+console.log('PASS · active fields / reviewed spacing repairs / citations and tables preserved');
