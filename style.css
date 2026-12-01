@@ -39,3 +39,10 @@ main{max-width:1120px;margin:auto;padding:38px 28px 56px;min-height:calc(100svh 
  .history-table td:nth-child(3){grid-area:mode;text-align:right;color:var(--muted)}
  .history-table td:nth-child(4){grid-area:result;text-align:right}
 }
+
+
+.answer-choice.good:disabled,.answer-choice.bad:disabled{opacity:1;box-shadow:none}
+.answer-choice.good:disabled{background:#e5f4ed;border-color:#24764e;color:#164d37}
+.answer-choice.bad:disabled{background:#fff1f1;border-color:#a34b4b;color:#803030}
+.answer-choice small{display:block;font:600 10px/1.35 system-ui,sans-serif;white-space:nowrap}
+.statement-verdict{display:block;margin-top:4px;font:600 11px/1.4 system-ui,sans-serif;color:#405675;white-space:nowrap}

@@ -25,3 +25,5 @@ assert.ok(!shared.text.items[1].explanation.includes('공동상속'));assert.ok(
 const short=qs.find(q=>q.id==='civil_bar_5_077').text.items[1].explanation;
 assert.ok(short.startsWith('② (O) 민법 제749조 제1항 참조.'));assert.ok(short.includes('민법 제749조(수익자의 악의인정)'));assert.ok(!short.includes('③.'));
 console.log('PASS · 162 O/X excerpts, shared paragraphs separated, related statute text preserved');
+
+require('./check-printed-answers.cjs');

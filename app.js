@@ -136,12 +136,55 @@ function stepIndex(s,direction){
 }
 function startConfigured(){let pool=C.pool(questions,state.config,state.records);if(state.config.shuffle)pool=C.shuffle(pool);if(state.config.count!=='all')pool=pool.slice(0,state.config.count);start(pool);}
 function originalHTML(q,field){const extra=q.oxOnly&&field==='question';return `<details class="original-toggle" data-original="${field}"><summary>${extra?'객관식 원문 보기 · 해당 선지 포함':(field==='question'?'문제':'답안지 해설')+' 원문 보기 · 캡처'}</summary><div class="originals"><p>${extra?'이 선지가 포함된 객관식 문항 전체입니다. ':''}교재 원문 캡처입니다. 이미지를 누르면 크게 볼 수 있습니다.</p>${field==='question'&&q.originalTextNote?`<p class="option-help">${esc(q.originalTextNote)}</p>`:''}${q[field+'Images'].map((p,i)=>`<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" loading="lazy" alt="${q.section} 문 ${q.number} ${field==='question'?'문제':'답안지 해설'} 원문 ${i+1}"></a>`).join('')}${extra?`<details class="original-text"><summary>객관식 원문 텍스트 보기</summary><div class="question-content">${T.questionHTML(q.text)}</div></details>`:''}</div></details>`;}
+function answerButtons(task,q,selected,result){
+ const ox=task.mode==='ox', values=ox?[true,false]:[1,2,3,4,5];
+ return values.map(value=>{
+  const label=ox?(value?'O':'X'):circ(value);
+  const picked=result?.kind!=='reveal'&&value===selected;
+  const right=!!result&&C.grade(task,q,value);
+  const wrong=result?.kind==='graded'&&picked&&!right;
+  let note='';
+  if(right)note=picked?'내 답 · 정답':'정답';
+  else if(wrong)note='내 답';
+  const attr=ox?'data-ox':'data-answer',name=ox?label:value+'번';
+  return `<button class="answer-choice${picked?' active':''}${right?' good':''}${wrong?' bad':''}" ${attr}="${value}" aria-pressed="${picked}" aria-label="${name}${note?' · '+note:''}" ${result?'disabled':''}>${label}${note?`<small>${note}</small>`:''}</button>`;
+ }).join('');
+}
 function renderStudy(){const s=state.session,task=s.tasks[s.index],q=lookup.get(task.parentId);if(!q)return navigate('home');const result=s.results[s.index],locked=!!result,selected=s.selected[s.index],ox=task.mode==='ox',item=ox?q.text.items.find(i=>i.id===task.itemId):null;const mode=ox?'O/X':q.type==='case'?'사례형 · 객관식':'개념형 · 객관식';const source=`${q.year}년 ${q.kind==='bar'?'변호사시험':(q.month?q.month+'월 ':'')+'모의시험'} · 교재 문 ${q.number} · p.${q.printPage}`;
- $('main').innerHTML=`<div class="study-layout"><div class="study-top"><button class="text-button" data-action="leave">← 세트 만들기로</button>${returnButton()}<span class="study-progress"><strong>${s.index+1}</strong> / ${s.tasks.length} ${ox?'지문':'문제'}</span><button class="text-button" data-action="goto-review">오답 복습</button></div><div class="study-progress-line"><span style="width:${(s.index+1)/s.tasks.length*100}%"></span></div><article class="card question-card"><div class="question-meta"><span class="pill">${q.section}</span><span class="pill ${q.type==='case'?'case':''}">${q.oxOnly?'추가 선지':q.type==='case'?'사례형':'개념형'}</span>${ox?'<span class="pill ox">O/X</span>':''}<span class="question-source">${source}${q.oxOnly?` · 원문 ${esc(q.originalPart)} / ${esc(q.originalSection)}`:''}</span></div><div class="question-title"><h1>${ox?'다음 지문은 옳은가요?':q.section+' 객관식'}</h1><span>${ox?'지문 '+esc(item.label):'원래 문항으로 풀기'}</span></div><div id="question-content" class="question-content">${ox?`<p class="ox-instruction">지문 자체가 옳으면 O, 옳지 않으면 X를 선택하세요.</p>${item.contextText?T.fieldHTML(q.text,'items.'+q.text.items.indexOf(item)+'.contextText'):''}<div class="ox-statement"><span class="ox-label">지문 ${esc(item.label)}</span>${T.statementHTML(q.text,item)}</div>${T.referenceHTML(q.text)}`:T.questionHTML(q.text)}</div><div class="answer-zone"><div class="answer-heading"><span>${ox?'O / X 선택':'답안 선택'}</span><span>${ox?'':'키보드 1–5 · Enter로 확인'}</span></div><div class="answer-buttons ${ox?'ox-buttons':''}" role="group" aria-label="답안 선택">${ox?[[true,'O'],[false,'X']].map(([v,l])=>`<button class="answer-choice ${selected===v?'active':''} ${result?.kind==='graded'?(q.truths[task.itemId]===v?'good':selected===v?'bad':''):''}" data-ox="${v}" aria-pressed="${selected===v}" ${locked?'disabled':''}>${l}</button>`).join(''):[1,2,3,4,5].map(v=>`<button class="answer-choice ${selected===v?'active':''} ${result?.kind==='graded'?(q.answers.includes(v)?'good':selected===v?'bad':''):''}" data-answer="${v}" aria-pressed="${selected===v}" aria-label="${v}번" ${locked?'disabled':''}>${circ(v)}</button>`).join('')}</div></div>${q.answerNote?`<p class="option-help">${esc(q.answerNote)}</p>`:''}<div class="question-actions"><div><button class="secondary-button" data-action="previous" ${stepIndex(s,-1)===undefined?'disabled':''}>이전</button>${!locked?`<button class="primary-button" data-action="grade" ${selected===undefined||selected===null?'disabled':''}>정답 확인</button>`:''}<button class="${locked?'primary-button':'secondary-button'}" data-action="next">${stepIndex(s,1)===undefined?(locked?'학습 결과 보기':'결과 보기'):ox?'다음 지문 →':'다음 문제 →'}</button></div>${locked?'<button class="text-button" data-action="retry">이 문제 다시 풀기</button>':'<button class="text-button" data-action="reveal">정답·해설만 보기</button>'}</div>${originalHTML(q,'question')}</article>
- ${locked?`<div id="grade-result" class="result-banner ${result.kind==='reveal'?'neutral':result.correct?'':'wrong'}" role="status"><span class="result-icon">${result.kind==='reveal'?'↳':result.correct?'✓':'×'}</span><div><h2>${result.kind==='reveal'?'해설을 확인하고 있어요.':result.correct?'정답입니다.':'다시 한 번 살펴보세요.'} <span>정답 ${ox?(q.truths[task.itemId]?'O':'X'):q.answers.map(circ).join(', ')}</span></h2><p>${result.kind==='reveal'?'풀이 기록과 정답률에는 반영하지 않았습니다.':result.correct?'학습 기록에 저장했습니다.': '오답 복습에 저장했습니다. 해설을 읽고 다시 도전해 보세요.'}</p></div></div><section class="card explanation-card" aria-label="답안지 해설"><div class="explanation-heading"><h2>${ox?'해당 선지 해설':'답안지 해설'}</h2><span>${ox?'지문 '+esc(item.label)+' 해설':'교재 해설 텍스트'}</span></div><div class="explanation-text">${T.paragraphs(ox?item.explanation:q.text.explanation)}</div>${originalHTML(q,'explanation')}</section><div class="finish-actions"><button class="primary-button" data-action="next">${stepIndex(s,1)===undefined?'학습 결과 보기':ox?'다음 지문 →':'다음 문제 →'}</button></div>`:''}<div class="study-bottom"><span>${mode} · 선택한 답과 학습 위치가 자동 저장됩니다.</span><span>${s.label==='오답 복습'?'틀렸던 문제를 복습 중입니다.':''}</span></div></div>`;
+ $('main').innerHTML=`<div class="study-layout"><div class="study-top"><button class="text-button" data-action="leave">← 세트 만들기로</button>${returnButton()}<span class="study-progress"><strong>${s.index+1}</strong> / ${s.tasks.length} ${ox?'지문':'문제'}</span><button class="text-button" data-action="goto-review">오답 복습</button></div><div class="study-progress-line"><span style="width:${(s.index+1)/s.tasks.length*100}%"></span></div><article class="card question-card"><div class="question-meta"><span class="pill">${q.section}</span><span class="pill ${q.type==='case'?'case':''}">${q.oxOnly?'추가 선지':q.type==='case'?'사례형':'개념형'}</span>${ox?'<span class="pill ox">O/X</span>':''}<span class="question-source">${source}${q.oxOnly?` · 원문 ${esc(q.originalPart)} / ${esc(q.originalSection)}`:''}</span></div><div class="question-title"><h1>${ox?'다음 지문은 옳은가요?':q.section+' 객관식'}</h1><span>${ox?'지문 '+esc(item.label):'원래 문항으로 풀기'}</span></div><div id="question-content" class="question-content">${ox?`<p class="ox-instruction">지문 자체가 옳으면 O, 옳지 않으면 X를 선택하세요.</p>${item.contextText?T.fieldHTML(q.text,'items.'+q.text.items.indexOf(item)+'.contextText'):''}<div class="ox-statement"><span class="ox-label">지문 ${esc(item.label)}</span>${T.statementHTML(q.text,item)}</div>${T.referenceHTML(q.text)}`:T.questionHTML(q.text)}</div><div class="answer-zone"><div class="answer-heading"><span>${ox?'O / X 선택':'답안 선택'}</span><span>${ox?'':'키보드 1–5 · Enter로 확인'}</span></div><div class="answer-buttons ${ox?'ox-buttons':''}" role="group" aria-label="답안 선택">${answerButtons(task,q,selected,result)}</div></div>${q.answerNote?`<p class="option-help">${esc(q.answerNote)}</p>`:''}<div class="question-actions"><div><button class="secondary-button" data-action="previous" ${stepIndex(s,-1)===undefined?'disabled':''}>이전</button>${!locked?`<button class="primary-button" data-action="grade" ${selected===undefined||selected===null?'disabled':''}>정답 확인</button>`:''}<button class="${locked?'primary-button':'secondary-button'}" data-action="next">${stepIndex(s,1)===undefined?(locked?'학습 결과 보기':'결과 보기'):ox?'다음 지문 →':'다음 문제 →'}</button></div>${locked?'<button class="text-button" data-action="retry">이 문제 다시 풀기</button>':'<button class="text-button" data-action="reveal">정답·해설만 보기</button>'}</div>${originalHTML(q,'question')}</article>
+ ${locked?`<div id="grade-result" class="result-banner ${result.kind==='reveal'?'neutral':result.correct?'':'wrong'}" role="status"><span class="result-icon">${result.kind==='reveal'?'↳':result.correct?'✓':'×'}</span><div><h2>${result.kind==='reveal'?'해설을 확인하고 있어요.':result.correct?'정답입니다.':'오답입니다.'} <span>${result.kind==='graded'?'내 답 '+(ox?(selected?'O':'X'):circ(selected))+' · ':''}정답 ${ox?(q.truths[task.itemId]?'O':'X'):q.answers.map(circ).join(', ')}</span></h2><p>${result.kind==='reveal'?'풀이 기록과 정답률에는 반영하지 않았습니다.':result.correct?'학습 기록에 저장했습니다.': '오답 복습에 저장했습니다. 해설을 읽고 다시 도전해 보세요.'}</p></div></div><section class="card explanation-card" aria-label="답안지 해설"><div class="explanation-heading"><h2>${ox?'해당 선지 해설':'답안지 해설'}</h2><span>${ox?'지문 '+esc(item.label)+' 해설':'교재 해설 텍스트'}</span></div><div class="explanation-text">${T.paragraphs(ox?item.explanation:q.text.explanation)}</div>${originalHTML(q,'explanation')}</section><div class="finish-actions"><button class="primary-button" data-action="next">${stepIndex(s,1)===undefined?'학습 결과 보기':ox?'다음 지문 →':'다음 문제 →'}</button></div>`:''}<div class="study-bottom"><span>${mode} · 선택한 답과 학습 위치가 자동 저장됩니다.</span><span>${s.label==='오답 복습'?'틀렸던 문제를 복습 중입니다.':''}</span></div></div>`;
  if(!ox)decorateChoices(q,result,selected);}
-function decorateChoices(q,result,selected){const el=$('question-content');if(q.text.choiceTable){el.querySelectorAll('.text-choice-table tbody tr').forEach((tr,i)=>activateOption(tr,i+1,q,result,selected));}else if(q.text.items.length===5&&q.text.items.every(i=>/^[①②③④⑤]$/.test(i.label))){el.querySelectorAll('li[data-text-id]').forEach((li,i)=>activateOption(li,i+1,q,result,selected));}}
-function activateOption(el,n,q,result,selected){el.dataset.option=n;if(!result){el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',n+'번 선택');el.setAttribute('aria-pressed',String(selected===n));}if(selected===n)el.classList.add('selected');if(result?.kind==='graded'){if(q.answers.includes(n))el.classList.add('correct-option');else if(selected===n)el.classList.add('wrong-option');}}
+function decorateChoices(q,result,selected){
+ const content=$('question-content'), table=!!q.text.choiceTable;
+ const rows=content.querySelectorAll(table?'.text-choice-table tbody tr':'[data-text-id]');
+ for(const row of rows){
+  const label=row.querySelector(table?'th':'.statement-label,th');
+  if(!label)continue;
+  const n='①②③④⑤'.indexOf(label.textContent.trim())+1;
+  if(n)activateOption(row,n,q,result,selected);
+ }
+ if(!result)return;
+ for(const row of content.querySelectorAll('[data-text-id]')){
+  const truth=q.truths[row.dataset.textId];
+  if(typeof truth!=='boolean')continue;
+  const label=row.querySelector('.statement-label,th');
+  if(!label)continue;
+  const mark=document.createElement('small');
+  mark.className='statement-verdict';
+  mark.textContent='지문 '+(truth?'O':'X');
+  label.append(mark);
+ }
+}
+function activateOption(el,n,q,result,selected){
+ if(!result){
+  el.dataset.option=n;el.tabIndex=0;el.setAttribute('role','button');
+  el.setAttribute('aria-label',n+'번 선택');el.setAttribute('aria-pressed',String(selected===n));
+  if(selected===n)el.classList.add('selected');
+  return;
+ }
+ if(q.answers.includes(n))el.classList.add('correct-option');
+ else if(result.kind==='graded'&&selected===n)el.classList.add('wrong-option');
+}
 function select(value){const s=state.session;if(!s||s.results[s.index])return;s.selected[s.index]=value;save();renderStudy();const target=typeof value==='boolean'?`[data-ox="${value}"]`:`[data-answer="${value}"]`;document.querySelector(target)?.focus({preventScroll:true});}
 function grade(){const s=state.session;if(!s||s.results[s.index])return;const selected=s.selected[s.index];if(selected===undefined||selected===null)return;const task=s.tasks[s.index],q=lookup.get(task.parentId),correct=C.grade(task,q,selected),now=new Date().toISOString();s.results[s.index]={kind:'graded',correct,selected,at:now};state.records=C.addAttempt(state.records,task.key,correct,now);state.history.push({key:task.key,correct,at:now});state.history=state.history.slice(-1000);save();render();$('grade-result')?.scrollIntoView({behavior:'smooth',block:'center'});}
 function reveal(){const s=state.session;if(s.results[s.index])return;s.results[s.index]={kind:'reveal'};save();renderStudy();$('grade-result')?.scrollIntoView({behavior:'smooth',block:'center'});}
@@ -196,7 +239,11 @@ document.addEventListener('keydown',e=>{
  if(option&&(e.key==='Enter'||e.key===' '))action=()=>select(+option.dataset.option);
  else if(task.mode==='mcq'&&/^[1-5]$/.test(e.key))action=()=>select(+e.key);
  else if(task.mode==='ox'&&/^[ox]$/i.test(e.key))action=()=>select(e.key.toLowerCase()==='o');
- else if(e.key==='Enter'&&(!e.target.matches('button,a,summary')||e.target.matches('[data-answer],[data-ox]')))action=grade;
+ else if(e.key==='Enter'&&e.target.matches('[data-answer],[data-ox]')){
+  const button=e.target;
+  const value=button.hasAttribute('data-ox')?button.dataset.ox==='true':Number(button.dataset.answer);
+  action=s.selected[s.index]===value?grade:()=>select(value);
+ }else if(e.key==='Enter'&&!e.target.matches('button,a,summary'))action=grade;
  if(action){e.preventDefault();updateState(action,true,action===grade);}
 });
 window.addEventListener('hashchange',()=>{if(state){render();focusMain();}});
